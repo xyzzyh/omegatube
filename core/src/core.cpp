@@ -949,6 +949,14 @@ char* omega_music_home(const char* continuation) {
     return to_c_json(feed_json(feed));
 }
 
+char* omega_music_search(const char* query, const char* continuation) {
+    omega::yt::Feed feed;
+    std::string err;
+    if (!omega::yt::music_search(query ? query : "", continuation ? continuation : "", feed, err))
+        return to_c_json({{"error", err}});
+    return to_c_json(feed_json(feed));
+}
+
 char* omega_music_type(const char* video_id) {
     std::string type, error;
     if (!omega::yt::music_video_type(video_id ? video_id : "", type, error)) return to_c_json({{"error", error}});
