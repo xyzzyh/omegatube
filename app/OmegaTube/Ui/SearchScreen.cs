@@ -146,7 +146,7 @@ namespace OmegaTube.Ui
 
         private void UpdateFocus()
         {
-            queryLabel.Text = query.Length > 0 ? query + "_" : T("Search YouTube…");
+            queryLabel.Text = query.Length > 0 ? query + "_" : T(musicOnly ? "Search music…" : "Search YouTube…");
             queryLabel.TextColor = query.Length > 0 ? Theme.Text : Theme.TextDim;
             for (int r = 0; r < keyLabels.Count; r++)
             {
