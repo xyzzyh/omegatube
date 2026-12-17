@@ -366,14 +366,9 @@ namespace OmegaTube.Ui
 
         private static Task<FeedPage> NoMore(string continuation) => Task.FromResult(new FeedPage());
 
-        private static async Task<FeedPage> MusicSearch(string query, string continuation)
+        private static Task<FeedPage> MusicSearch(string query, string continuation)
         {
-            FeedPage page = await YouTube.Search(query, continuation);
-            foreach (VideoItem v in page.Items)
-            {
-                v.Music = !v.Live;   // a live (radio stream) stays in the video player
-            }
-            return page;
+            return YouTube.MusicSearch(query, continuation);
         }
 
         // A video was saved to / removed from a playlist: the Playlists entry reloads when next on display.
