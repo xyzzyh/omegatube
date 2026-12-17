@@ -63,8 +63,11 @@ namespace OmegaTube.Ui
         private string[][] Layout => symbolPage ? Symbols
                                    : Lang == "fr" ? Azerty : Lang == "es" ? QwertySpanish : Qwerty;
 
-        public SearchScreen(App app) : base(app)
+        private readonly bool musicOnly;
+
+        public SearchScreen(App app, bool musicOnly = false) : base(app)
         {
+            this.musicOnly = musicOnly;
             Root.BackgroundColor = Theme.Background;
 
             var box = Widgets.Box(Theme.Surface, 900, 80);
@@ -370,11 +373,22 @@ namespace OmegaTube.Ui
                 resultsHost.Remove(results);
                 results.Dispose();
             }
-            results = new FeedRow(T("Results for “{0}”", q), q, 1920 - KbX);
+            results = musicOnly
+                ? new FeedRow(T("Results for “{0}”", q), c => MusicSearch(q, c), 1920 - KbX)
+                : new FeedRow(T("Results for “{0}”", q), q, 1920 - KbX);
             resultsHost.Add(results);
-            addButton.Show();
+            if (!musicOnly) addButton.Show();
             zone = Zone.Keyboard;
             UiGuard.Fire("SearchScreen.LoadResults", LoadResults);
+        }
+
+        // Search uses OmegaTube's existing YouTube search transport, then routes every non-live result
+        // through the proven native audio player. This avoids sending a WaveMusic selection to the video player.
+        private static async Task<FeedPage> MusicSearch(string query, string continuation)
+        {
+            FeedPage page = await YouTube.Search(query, continuation);
+            foreach (VideoItem item in page.Items) item.Music = !item.Live;
+            return page;
         }
 
         private async Task LoadResults()
