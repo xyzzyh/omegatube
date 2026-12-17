@@ -396,9 +396,10 @@ namespace OmegaTube.Ui
         private void BuildInterface(List<Row> l)
         {
             List<PluginInfo> installed = PluginStore.Installed();
-            // What the interface row cycles through: Omega (built in), then the installed plugins this app can use.
-            var ids = new List<string> { "omega" };
-            var names = new List<string> { "Omega" };
+            // Built-in identities available to this app, followed by installed plugins.
+            bool waveMusic = Theme.Active == "wavemusic";
+            var ids = waveMusic ? new List<string> { "wavemusic", "omega" } : new List<string> { "omega" };
+            var names = waveMusic ? new List<string> { "WaveMusic", "Omega" } : new List<string> { "Omega" };
             foreach (PluginInfo p in installed)
             {
                 if (p.Incompatible == null)
@@ -409,10 +410,10 @@ namespace OmegaTube.Ui
             }
             // Hint: why Omega is back when it is (a plugin that broke the start, Glorious now being a plugin).
             Row style = Choice(T("Interface"), App.PluginFallback != null
-                                   ? T("A plugin stopped the app from starting: back to Omega")
+                                   ? T("A plugin stopped the app from starting: back to the built-in interface")
                                    : App.Config.UiStyle == "glorious"
                                    ? T("Glorious is now a plugin: install it from the list below")
-                                   : T("Omega (built in) or an installed plugin"),
+                                   : T("Built-in interface or an installed plugin"),
                                () => names[Math.Max(0, ids.IndexOf(Theme.Active))],
                                d =>
                                {
@@ -484,7 +485,7 @@ namespace OmegaTube.Ui
                     actions.Add(Act(T("Update"), () => StartInstall(p.Update, null)));
                 }
                 actions.Add(Act(T("Remove"), () => AskRemove(p)));
-                string state = p.Incompatible != null ? T("Needs a newer OmegaTube") : T("Not validated");
+                string state = p.Incompatible != null ? T("Needs a newer WaveMusic build") : T("Not validated");
                 Row r = ActionRow(p.Name, Describe(p.Description, p.Author, state + " · " + p.Version), actions);
                 r.Section = first ? T("Other plugins") : null;
                 first = false;
