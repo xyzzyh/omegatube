@@ -115,7 +115,7 @@ namespace OmegaTube.Config
         public List<HomeRow> HomeRows = new List<HomeRow>();
         public PlayerOptions Player = new PlayerOptions();
         public string UiLanguage = "en"; // app texts (I18n): en | fr | es
-        public string UiStyle = "omega"; // interface: omega (built in) | an installed plugin's id ("glorious": the former built-in, see Settings)
+        public string UiStyle = "wavemusic"; // interface: omega (built in) | an installed plugin's id ("glorious": the former built-in, see Settings)
         public bool HeroPreview = true;  // homes with a hero: video preview behind the first home row after a short rest
         public bool CardPreview = true;  // overlay cards: animated preview inside the cards after a short rest
         public string Language = "en";   // InnerTube hl
@@ -179,10 +179,10 @@ namespace OmegaTube.Config
         // English keys of the default sections: title, search query, icon.
         private static readonly string[][] Defaults =
         {
-            new[] { "Music", "music", "music" },
-            new[] { "Gaming", "video games", "gaming" },
-            new[] { "Science & tech", "science technology", "trending" },
-            new[] { "Documentaries", "documentary", "news" },
+            new[] { "Made for you", "music", "music" },
+            new[] { "New releases", "new music", "music" },
+            new[] { "Playlists", "music playlist", "music" },
+            new[] { "Live music", "live music", "live" },
         };
 
         private static List<HomeRow> DefaultRows()
