@@ -384,11 +384,9 @@ namespace OmegaTube.Ui
 
         // Search uses OmegaTube's existing YouTube search transport, then routes every non-live result
         // through the proven native audio player. This avoids sending a WaveMusic selection to the video player.
-        private static async Task<FeedPage> MusicSearch(string query, string continuation)
+        private static Task<FeedPage> MusicSearch(string query, string continuation)
         {
-            FeedPage page = await YouTube.Search(query, continuation);
-            foreach (VideoItem item in page.Items) item.Music = !item.Live;
-            return page;
+            return YouTube.MusicSearch(query, continuation);
         }
 
         private async Task LoadResults()
