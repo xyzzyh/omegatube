@@ -3,7 +3,7 @@
   <profile name="tv" />
   <ui-application appid="io.github.xyzzyh.wavemusic" exec="OmegaTube.dll" type="dotnet" multiple="false" nodisplay="false" taskmanage="true" launch_mode="single">
     <label>WaveMusic</label>
-    <icon>omegatube.png</icon>
+    <icon>wavemusic.png</icon>
     <splash-screens>
       <splash-screen src="splash.png" type="img" dpi="hdpi" orientation="landscape" indicator-display="false" />
     </splash-screens>
