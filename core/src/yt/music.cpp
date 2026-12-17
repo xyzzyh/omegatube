@@ -413,6 +413,11 @@ void collect_music_search(const json& j, Feed& out) {
                     for (const json& entry : contents) {
                         if (!entry.is_object()) continue;
                         for (auto r = entry.begin(); r != entry.end(); ++r) {
+                            if (r.key() == "continuationItemRenderer" && out.continuation.empty()) {
+                                if (const json* token = find_key(member(r.value(), "continuationEndpoint"), "token"))
+                                    if (token->is_string()) out.continuation = token->get<std::string>();
+                                continue;
+                            }
                             if (r.key() != "musicResponsiveListItemRenderer" &&
                                 r.key() != "musicTwoRowItemRenderer") continue;
                             FeedItem item;
