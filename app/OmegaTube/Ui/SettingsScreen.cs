@@ -94,7 +94,7 @@ namespace OmegaTube.Ui
             var title = Widgets.Label(T("Settings"), Theme.TitleSize + 12, Theme.Text, 480, 70);
             title.Position = new Position(80, 64);
             Root.Add(title);
-            var version = Widgets.Label("OmegaTube " + NativeCore.Version, Theme.SmallSize, Theme.TextMuted, 480);
+            var version = Widgets.Label("WaveMusic " + NativeCore.Version, Theme.SmallSize, Theme.TextMuted, 480);
             version.Position = new Position(82, 134);
             Root.Add(version);
 
@@ -439,7 +439,7 @@ namespace OmegaTube.Ui
                 string state;
                 if (p == null)
                 {
-                    state = o.Compatible ? "" : T("Needs a newer OmegaTube");
+                    state = o.Compatible ? "" : T("Needs a newer WaveMusic build");
                     if (o.Compatible)
                     {
                         actions.Add(Act(T("Install"), () => StartInstall(o.Url, o.Sha256)));
@@ -635,7 +635,7 @@ namespace OmegaTube.Ui
                 FinishInstall(staged);
                 return;
             }
-            App.Confirm(T("This plugin is not validated by OmegaTube"),
+            App.Confirm(T("This plugin is not validated for WaveMusic"),
                         () => UiGuard.Run("SettingsScreen.InstallYes", () => FinishInstall(staged)),
                         T("It cannot access your accounts or your data, but it has not been checked and may look wrong or be slow. Install anyway?"),
                         T("Install"), T("Cancel"),
@@ -746,7 +746,7 @@ namespace OmegaTube.Ui
             l.Add(new Row { Title = T("License"), Hint = T("Free software, no ads and no data collection"), Value = () => "GPL-3.0" });
             l.Add(new Row { Title = T("Credits"), Hint = T("Interface inspired by SmartTube · SponsorBlock segments · SmartTube and Material icons"),
                             Value = () => "" });
-            l.Add(new Row { Title = T("YouTube is a trademark of Google LLC"), Hint = T("OmegaTube is an independent project, not affiliated with Google"),
+            l.Add(new Row { Title = T("YouTube is a trademark of Google LLC"), Hint = T("WaveMusic is an independent project, not affiliated with Google"),
                             Value = () => "" });
         }
 
