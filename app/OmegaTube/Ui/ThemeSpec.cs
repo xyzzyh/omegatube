@@ -79,8 +79,6 @@ namespace OmegaTube.Ui
             home.Rows.GridColumns = 5;
             home.Rows.GridCardWidth = 330;
             home.Rows.GridGap = 30;
-            home.Rows.GridRowHeight = 300;
-            home.Rows.GridTitledRowHeight = 360;
             home.GridTop = 120;
             home.TintBelowFirstRow = true;
             spec.Home = home;
