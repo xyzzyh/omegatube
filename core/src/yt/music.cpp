@@ -401,6 +401,40 @@ void collect_music_shelves(const json& j, Feed& out) {
     }
 }
 
+void collect_music_search(const json& j, Feed& out) {
+    if (j.is_object()) {
+        for (auto it = j.begin(); it != j.end(); ++it) {
+            const std::string& key = it.key();
+            if (key == "musicShelfRenderer" && it->is_object()) {
+                Shelf shelf;
+                shelf.title = text_of(member(*it, "title"));
+                const json& contents = member(*it, "contents");
+                if (contents.is_array()) {
+                    for (const json& entry : contents) {
+                        if (!entry.is_object()) continue;
+                        for (auto r = entry.begin(); r != entry.end(); ++r) {
+                            if (r.key() != "musicResponsiveListItemRenderer" &&
+                                r.key() != "musicTwoRowItemRenderer") continue;
+                            FeedItem item;
+                            if (parse_music_item(r.key(), r.value(), item)) shelf.items.push_back(std::move(item));
+                        }
+                    }
+                }
+                if (!shelf.items.empty()) out.shelves.push_back(std::move(shelf));
+            } else if (key == "continuationItemRenderer" && out.continuation.empty()) {
+                if (const json* token = find_key(member(*it, "continuationEndpoint"), "token"))
+                    if (token->is_string()) out.continuation = token->get<std::string>();
+            } else if (key == "nextContinuationData" && out.continuation.empty() && it->is_object()) {
+                out.continuation = it->value("continuation", "");
+            } else {
+                collect_music_search(*it, out);
+            }
+        }
+    } else if (j.is_array()) {
+        for (const json& entry : j) collect_music_search(entry, out);
+    }
+}
+
 }  // namespace
 
 bool music_home(const std::string& continuation, Feed& out, std::string& error) {
@@ -411,6 +445,25 @@ bool music_home(const std::string& continuation, Feed& out, std::string& error) 
     collect_music_shelves(continuation.empty() ? r : r.value("continuationContents", json::object()), out);
     OLOG("music: home%s -> %zu rows%s", continuation.empty() ? "" : " (more)", out.shelves.size(),
          out.continuation.empty() ? "" : ", more to come");
+    return true;
+}
+
+bool music_search(const std::string& query, const std::string& continuation, Feed& out, std::string& error) {
+    out = Feed{};
+    if (query.empty() && continuation.empty()) return true;
+    json body = continuation.empty()
+        ? json{{"query", query}, {"params", "Eg-KAQwI"}}
+        : json{{"continuation", continuation}};
+    json response;
+    if (!music_post("search", body, response, error)) return false;
+    collect_music_search(response, out);
+    OLOG("music: search '%s' -> %zu songs%s", query.c_str(), out.shelves.empty() ? out.items.size() : out.shelves.front().items.size(),
+         out.continuation.empty() ? "" : ", more to come");
+    if (!out.shelves.empty()) {
+        for (const Shelf& shelf : out.shelves)
+            for (const FeedItem& item : shelf.items) out.items.push_back(item);
+        out.shelves.clear();
+    }
     return true;
 }
 
