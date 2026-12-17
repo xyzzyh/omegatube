@@ -234,7 +234,7 @@ namespace OmegaTube
         {
             if (stack.Count <= 1)
             {
-                Confirm(I18n.T("Do you want to quit OmegaTube?"), Exit);
+                Confirm(I18n.T("Do you want to quit WaveMusic?"), Exit);
                 return;
             }
             Screen top = stack[stack.Count - 1];
