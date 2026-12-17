@@ -1,6 +1,7 @@
 # Runs on every pull request (and on pushes to main): quick checks, a native build of the core
 # with the PC tools, and the full .tpk build, attached to the run so reviewers can install the PR on a TV.
 # Uses `pull_request` (not `pull_request_target`): PRs from forks run with a read-only token and no secrets.
+# WaveMusic validation build is published as a downloadable workflow artifact.
 name: CI
 
 on:
