@@ -45,6 +45,14 @@ namespace OmegaTube
                     Config.WaveMusicThemeMigrationDone = true;
                     Config.Save();
                 }
+                // Keep optional previews available in Settings, but default them off on TV to limit background decoding.
+                if (Config.UiStyle == "wavemusic" && !Config.WaveMusicPerformanceDefaultsDone)
+                {
+                    Config.HeroPreview = false;
+                    Config.CardPreview = false;
+                    Config.WaveMusicPerformanceDefaultsDone = true;
+                    Config.Save();
+                }
                 Plugins.PluginStore.Init(DirectoryInfo.Data);
                 if (Plugins.PluginStore.LastStartFailed(out string failedPlugin) && failedPlugin != "wavemusic" && failedPlugin == Config.UiStyle)
                 {
