@@ -74,7 +74,7 @@ namespace OmegaTube.Ui
             var home = new HomeSpec
             {
                 Header = false,
-                Hero = new HeroSpec { VideoPreview = false },
+                Hero = new HeroSpec { VideoPreview = true },
                 FadeLeft = "hero_left",
                 FadeBottom = "hero_bottom",
                 TintBelowFirstRow = true,
@@ -93,8 +93,7 @@ namespace OmegaTube.Ui
             home.Rows.GridCardWidth = 330;
             home.Rows.GridGap = 28;
             home.GridTop = 120;
-            // TV performance: keep artwork static; never start per-card video preview decoders.
-            spec.Cards["glass"].Preview = false;
+            // Optional card previews remain supported; AppConfig controls their TV-friendly default.
             spec.Home = home;
             spec.Rail = RailSpec.Overlay();
             return spec;
