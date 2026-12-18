@@ -862,6 +862,36 @@ namespace OmegaTube.Ui
             bool back = key == "XF86Back" || key == "Escape";
             if (inRail)
             {
+                if (Theme.Rail.Mode == RailMode.Horizontal)
+                {
+                    switch (key)
+                    {
+                        case "Left":
+                            rail.Move(-1);
+                            ScheduleOpen();
+                            break;
+                        case "Right":
+                            rail.Move(1);
+                            ScheduleOpen();
+                            break;
+                        case "Down":
+                        case "Return":
+                            if (key == "Return" && rail.Index != current)
+                            {
+                                ShowSection(rail.Index);
+                            }
+                            if (ContentFocusable())
+                            {
+                                inRail = false;
+                            }
+                            break;
+                        default:
+                            if (back) return false;
+                            break;
+                    }
+                    UpdateFocus();
+                    return true;
+                }
                 if (avatarFocused)
                 {
                     switch (key)
