@@ -81,17 +81,17 @@ namespace OmegaTube.Ui
             };
             home.Rows.UnderRail = true;
             home.Rows.Card = "glass";
-            home.Rows.Top = 430;
+            home.Rows.Top = 405;
             home.Rows.FirstCard = "featured";
-            home.Rows.FirstCardWidth = 320;
-            home.Rows.FirstCardGap = 26;
-            home.Rows.FirstRowHeight = 270;
-            home.Rows.RowHeight = 360;
-            home.Rows.CardWidth = 310;
-            home.Rows.CardGap = 26;
+            home.Rows.FirstCardWidth = 300;
+            home.Rows.FirstCardGap = 28;
+            home.Rows.FirstRowHeight = 370;
+            home.Rows.RowHeight = 440;
+            home.Rows.CardWidth = 270;
+            home.Rows.CardGap = 30;
             home.Rows.GridColumns = 5;
-            home.Rows.GridCardWidth = 330;
-            home.Rows.GridGap = 28;
+            home.Rows.GridCardWidth = 270;
+            home.Rows.GridGap = 30;
             home.GridTop = 120;
             // Optional card previews remain supported; AppConfig controls their TV-friendly default.
             spec.Home = home;
