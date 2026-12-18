@@ -1,12 +1,13 @@
 # Runs on every pull request (and on pushes to main): quick checks, a native build of the core
 # with the PC tools, and the full .tpk build, attached to the run so reviewers can install the PR on a TV.
 # Uses `pull_request` (not `pull_request_target`): PRs from forks run with a read-only token and no secrets.
+# WaveMusic validation build is published as a downloadable workflow artifact.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, wavemusic]
   workflow_dispatch:
 
 permissions:
@@ -95,5 +96,33 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: omegatube-${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.sha }}
+          path: app/OmegaTube/bin/Release/tizen60/*.tpk
+          retention-days: 14
+
+  tpk-x86_64:
+    name: TV 10 emulator package (.tpk, x86_64)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Fetch third-party sources
+        run: scripts/fetch-deps.sh
+
+      - name: Build x86_64 core + app
+        run: OMEGA_ARCH=x86_64 OMEGA_NO_SIGN=1 scripts/build-app.sh
+
+      - name: Verify packaged native architecture
+        run: |
+          file app/OmegaTube/lib/libomegacore.so
+          readelf -h app/OmegaTube/lib/libomegacore.so | grep -E 'Class:.*ELF64|Machine:.*X86-64'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wavemusic-x86_64-${{ github.sha }}
           path: app/OmegaTube/bin/Release/tizen60/*.tpk
           retention-days: 14

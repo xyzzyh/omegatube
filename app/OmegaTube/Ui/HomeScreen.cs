@@ -228,6 +228,46 @@ namespace OmegaTube.Ui
         private List<Section> BuildSections()
         {
             bool signedIn = YouTube.SignedIn();
+
+            // WaveMusic is a music app, not OmegaTube with a different coat of paint. Its rail starts on
+            // YouTube Music's native home shelves and contains no generic video Home / Subscriptions / History.
+            if (Theme.Active == "wavemusic")
+            {
+                var musicSections = new List<Section>
+                {
+                    new Section
+                    {
+                        Key = "music", Title = T("Listen now"), Icon = "music", CacheKey = "music-home",
+                        Shelves = true, RefreshOnOpen = true, Loader = c => YouTube.MusicHome(c),
+                        EmptyText = T("YouTube Music is unavailable for now."),
+                    },
+                    new Section
+                    {
+                        Key = "search", Title = T("Search music"), Icon = "search",
+                        Embed = () => new SearchScreen(App, musicOnly: true),
+                    },
+                    new Section
+                    {
+                        Key = "playlists", Title = T("Your playlists"), Icon = "playlist_play",
+                        Shelves = true, RefreshOnOpen = true,
+                        Loader = signedIn ? (Func<string, Task<FeedPage>>)PlaylistShelves : null,
+                        EmptyText = T("Sign in to your account (Account menu) to see your playlists."),
+                    },
+                };
+                foreach (HomeRow row in App.Config.HomeRows)
+                {
+                    if (!row.Visible) continue;
+                    string query = row.Query;
+                    musicSections.Add(new Section
+                    {
+                        Key = "search:" + query, Title = row.Title, Icon = row.Icon, CacheKey = "search:" + query,
+                        Loader = c => MusicSearch(query, c),
+                    });
+                }
+                musicSections.Add(new Section { Key = "account", Title = T("Account"), Icon = "set_account", Embed = () => new AccountScreen(App) });
+                musicSections.Add(new Section { Key = "settings", Title = T("Settings"), Icon = "settings", Embed = () => new SettingsScreen(App) });
+                return musicSections;
+            }
             var list = new List<Section>
             {
                 new Section
@@ -326,14 +366,9 @@ namespace OmegaTube.Ui
 
         private static Task<FeedPage> NoMore(string continuation) => Task.FromResult(new FeedPage());
 
-        private static async Task<FeedPage> MusicSearch(string query, string continuation)
+        private static Task<FeedPage> MusicSearch(string query, string continuation)
         {
-            FeedPage page = await YouTube.Search(query, continuation);
-            foreach (VideoItem v in page.Items)
-            {
-                v.Music = !v.Live;   // a live (radio stream) stays in the video player
-            }
-            return page;
+            return YouTube.MusicSearch(query, continuation);
         }
 
         // A video was saved to / removed from a playlist: the Playlists entry reloads when next on display.

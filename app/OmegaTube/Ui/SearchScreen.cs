@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using OmegaTube.Config;
+using OmegaTube.Data;
 using Tizen.NUI;
 using Tizen.NUI.BaseComponents;
 using static OmegaTube.I18n;
@@ -63,8 +64,11 @@ namespace OmegaTube.Ui
         private string[][] Layout => symbolPage ? Symbols
                                    : Lang == "fr" ? Azerty : Lang == "es" ? QwertySpanish : Qwerty;
 
-        public SearchScreen(App app) : base(app)
+        private readonly bool musicOnly;
+
+        public SearchScreen(App app, bool musicOnly = false) : base(app)
         {
+            this.musicOnly = musicOnly;
             Root.BackgroundColor = Theme.Background;
 
             var box = Widgets.Box(Theme.Surface, 900, 80);
@@ -143,7 +147,7 @@ namespace OmegaTube.Ui
 
         private void UpdateFocus()
         {
-            queryLabel.Text = query.Length > 0 ? query + "_" : T("Search YouTube…");
+            queryLabel.Text = query.Length > 0 ? query + "_" : T(musicOnly ? "Search music…" : "Search YouTube…");
             queryLabel.TextColor = query.Length > 0 ? Theme.Text : Theme.TextDim;
             for (int r = 0; r < keyLabels.Count; r++)
             {
@@ -370,11 +374,20 @@ namespace OmegaTube.Ui
                 resultsHost.Remove(results);
                 results.Dispose();
             }
-            results = new FeedRow(T("Results for “{0}”", q), q, 1920 - KbX);
+            results = musicOnly
+                ? new FeedRow(T("Results for “{0}”", q), c => MusicSearch(q, c), 1920 - KbX)
+                : new FeedRow(T("Results for “{0}”", q), q, 1920 - KbX);
             resultsHost.Add(results);
-            addButton.Show();
+            if (!musicOnly) addButton.Show();
             zone = Zone.Keyboard;
             UiGuard.Fire("SearchScreen.LoadResults", LoadResults);
+        }
+
+        // Search uses OmegaTube's existing YouTube search transport, then routes every non-live result
+        // through the proven native audio player. This avoids sending a WaveMusic selection to the video player.
+        private static Task<FeedPage> MusicSearch(string query, string continuation)
+        {
+            return YouTube.MusicSearch(query, continuation);
         }
 
         private async Task LoadResults()

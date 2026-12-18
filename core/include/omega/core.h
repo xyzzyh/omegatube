@@ -184,6 +184,8 @@ OMEGA_API char* omega_yt_captions(const char* url, const char* translate_to);
 // plus "music": true. Songs and videos have "id"; albums and playlists "playlistId" (kind "playlist", "id" may be
 // empty: the music player starts the list from its first track). continuation: the previous page's, for more rows.
 OMEGA_API char* omega_music_home(const char* continuation);
+// YouTube Music song search: query + continuation token -> feed page of music-only results.
+OMEGA_API char* omega_music_search(const char* query, const char* continuation);
 // Whether a video is music for YouTube Music: {"type":"ATV" (a song) | "OMV" (official music video) | "UGC" (other)
 // | ...,"music":bool (ATV or OMV)} or {"error"}. Cached; a small request otherwise.
 OMEGA_API char* omega_music_type(const char* video_id);

@@ -483,6 +483,12 @@ namespace OmegaTube.Data
             });
         }
 
+        // YouTube Music's song search (WEB_REMIX songs filter); results are always music items.
+        public static Task<FeedPage> MusicSearch(string query, string continuation = "")
+        {
+            return Task.Run(() => ToPage(Call(NativeCore.MusicSearch(query ?? "", continuation ?? ""))));
+        }
+
         // YouTube Music's home: rows of songs, albums and playlists (items flagged Music); continuation = more rows.
         public static Task<FeedPage> MusicHome(string continuation = "")
         {

@@ -39,6 +39,8 @@ struct Lyrics {
 // YouTube Music's home rows (WEB_REMIX browse FEmusic_home, anonymous): Feed::shelves of items flagged music;
 // continuation = the previous Feed::continuation for the following rows.
 bool music_home(const std::string& continuation, Feed& out, std::string& error);
+// YouTube Music song search (WEB_REMIX search, songs filter): Feed::items flagged music.
+bool music_search(const std::string& query, const std::string& continuation, Feed& out, std::string& error);
 
 // YouTube Music's new releases (WEB_REMIX browse FEmusic_new_releases, anonymous): albums & singles, music videos.
 bool music_new_releases(Feed& out, std::string& error);

@@ -3,24 +3,14 @@ using Tizen.NUI;
 
 namespace OmegaTube.Ui
 {
-    // A background drawn from a nine-patch image (the "glass" panels and pills). Null where a theme uses flat
-    // rounded fills instead. Path is a full file path: today an image in res/, later one inside a plugin package.
     public sealed class SurfaceSpec
     {
         public string Path;
-
-        public SurfaceSpec(string path)
-        {
-            Path = path;
-        }
+        public SurfaceSpec(string path) { Path = path; }
     }
 
-    // The look of the interface as data: colours, type sizes, radii and surfaces. Theme.Current holds the one in use
-    // and Theme's static members read it. Omega() is the built-in look; plugins start from it
-    // (Plugins.PluginPackage, docs/plugins.md: theme.json, cards.json, rail.json, home.json).
     public sealed class ThemeSpec
     {
-        // SmartTube's "Dark Grey" look (as followed by ytps5): black page, grey panels, YouTube red accent.
         public Color Background = Rgb(0x000000);
         public Color Surface = Rgb(0x262626);
         public Color SurfaceHigh = Rgb(0x3a3a3a);
@@ -29,58 +19,85 @@ namespace OmegaTube.Ui
         public Color CardInfoFocused = Rgb(0xe3e3e3);
         public Color CardTextFocused = Rgb(0x2a2a2a);
         public Color Accent = Rgb(0xe52d27);
-        // The page behind the rows from the second row down when a hero backdrop covers the first one.
-        public Color PageTint = Rgb(0x0F121C);   // a dark blue-slate: #2D3452 at 49% brightness
+        public Color PageTint = Rgb(0x0F121C);
         public Color Text = Rgb(0xf1f1f1);
         public Color TextDim = Rgb(0xaaaaaa);
         public Color Scrim = new Color(0f, 0f, 0f, 0.65f);
-        public Color Panel = Rgb(0x181818);         // settings / account cards, player panels
-        public Color PanelLine = Rgb(0x2c2c2c);     // separators
+        public Color Panel = Rgb(0x181818);
+        public Color PanelLine = Rgb(0x2c2c2c);
         public Color TextMuted = Rgb(0x6f6f6f);
         public Color Success = Rgb(0x2ba640);
-        // Grey rather than a white tint: as light as before on dark scenes, but it darkens bright ones under the icons.
         public Color GlassButton = new Color(0.24f, 0.24f, 0.24f, 0.6f);
-        // Plain tinted panels over artwork: GlassPanel darkens a card over the picture, GlassHigh is a light
-        // translucent disc. (The TV's NUI has no backdrop blur, so "glass" is translucent fills.)
         public Color GlassPanel = new Color(0.10f, 0.11f, 0.14f, 0.34f);
         public Color GlassHigh = new Color(1f, 1f, 1f, 0.16f);
-
-        // The app's icons are white images drawn through these (a light theme makes them dark): on the page,
-        // receding (other categories), and on a focused light element (CardInfoFocused). TextFocusedDim: a hint on
-        // such an element.
         public Color IconTint = Rgb(0xffffff);
         public Color IconDim = new Color(0.67f, 0.67f, 0.67f, 1f);
         public Color IconFocused = new Color(0.16f, 0.16f, 0.16f, 1f);
         public Color TextFocusedDim = new Color(0.33f, 0.33f, 0.33f, 1f);
-
         public float TitleSize = 34f;
         public float BodySize = 24f;
         public float SmallSize = 19f;
-
-        public int CardRadius = 14;    // soft corners (no sharp edges)
+        public int CardRadius = 14;
         public int PanelRadius = 20;
-
-        // Panels (settings / account cards, dialogs) and pills (buttons, selected entries), resting and lit.
-        // All null: flat rounded fills in the theme's colours.
         public SurfaceSpec PanelSurface, PanelLitSurface, PillSurface, PillLitSurface;
-
-        // Card looks by name. A layout asks for "classic" (default), "glass" or "featured"; Theme.Card falls back to
-        // classic for a name the theme does not define.
         public Dictionary<string, CardSpec> Cards = new Dictionary<string, CardSpec>
         {
             ["classic"] = CardSpec.Classic(),
             ["glass"] = CardSpec.Glass(),
             ["featured"] = CardSpec.Featured(),
         };
-
         public RailSpec Rail = RailSpec.Drawer();
         public HomeSpec Home = HomeSpec.Omega;
-
-        // A theme with image surfaces gets the "glass" variant of the hosted screens (Settings, Account, dialogs):
-        // transparent page, surfaces instead of flat panels.
         public bool GlassScreens => PanelSurface != null;
-
         public static ThemeSpec Omega() => new ThemeSpec();
+
+        public static ThemeSpec WaveMusic()
+        {
+            // Keep the canvas almost black; violet is an accent, not the colour of every surface.
+            var spec = new ThemeSpec
+            {
+                Background = Rgb(0x09090D), Surface = Rgb(0x15151C),
+                SurfaceHigh = Rgb(0x23232D), SurfaceFocused = Rgb(0x2D2B38),
+                CardInfo = Rgb(0x14141A), CardInfoFocused = Rgb(0xF2EFF8),
+                CardTextFocused = Rgb(0x17151D), Accent = Rgb(0xB18CFF),
+                PageTint = Rgb(0x0B0B10), Text = Rgb(0xF5F4F8),
+                TextDim = Rgb(0xB9B7C2), TextMuted = Rgb(0x777580),
+                Panel = Rgb(0x111116), PanelLine = Rgb(0x292832),
+                Success = Rgb(0x36C982),
+                GlassButton = new Color(0.15f, 0.14f, 0.18f, 0.82f),
+                GlassPanel = new Color(0.055f, 0.055f, 0.075f, 0.82f),
+                GlassHigh = new Color(1f, 1f, 1f, 0.13f),
+                IconDim = new Color(0.68f, 0.67f, 0.72f, 1f),
+                TitleSize = 38f, BodySize = 25f, SmallSize = 19f,
+                CardRadius = 20, PanelRadius = 24,
+            };
+            var home = new HomeSpec
+            {
+                Header = false,
+                Hero = new HeroSpec { VideoPreview = true },
+                FadeLeft = "hero_left",
+                FadeBottom = "hero_bottom",
+                TintBelowFirstRow = true,
+            };
+            home.Rows.UnderRail = true;
+            home.Rows.Card = "glass";
+            home.Rows.Top = 430;
+            home.Rows.FirstCard = "featured";
+            home.Rows.FirstCardWidth = 320;
+            home.Rows.FirstCardGap = 26;
+            home.Rows.FirstRowHeight = 270;
+            home.Rows.RowHeight = 360;
+            home.Rows.CardWidth = 310;
+            home.Rows.CardGap = 26;
+            home.Rows.GridColumns = 5;
+            home.Rows.GridCardWidth = 330;
+            home.Rows.GridGap = 28;
+            home.GridTop = 120;
+            // Optional card previews remain supported; AppConfig controls their TV-friendly default.
+            spec.Home = home;
+            spec.Rail = RailSpec.Overlay();
+            return spec;
+        }
 
         private static Color Rgb(int rgb) =>
             new Color(((rgb >> 16) & 0xff) / 255f, ((rgb >> 8) & 0xff) / 255f, (rgb & 0xff) / 255f, 1f);

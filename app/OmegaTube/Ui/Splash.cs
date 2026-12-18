@@ -29,9 +29,11 @@ namespace OmegaTube.Ui
             Size = new Size(1920, 1080);
             BackgroundColor = Color.Black;
 
+            bool waveMusic = Theme.Active == "wavemusic";
             var logo = new ImageView
             {
-                ResourceUrl = Theme.Image("splash_omega"),
+                ResourceUrl = waveMusic ? Theme.Icon("music") : Theme.Image("splash_omega"),
+                Color = waveMusic ? Theme.Accent : Color.White,
                 Size = new Size(LogoSize, LogoSize),
                 Position = new Position((1920 - LogoSize) / 2, (1080 - LogoSize) / 2),
             };
@@ -46,10 +48,18 @@ namespace OmegaTube.Ui
             };
             logo.Add(play);
 
-            pop = new Animation(450);
-            pop.AnimateTo(play, "Scale", new Vector3(1f, 1f, 1f), 150, 450, new AlphaFunction(AlphaFunction.BuiltinFunctions.EaseOutBack));
-            pop.Finished += (s, e) => UiGuard.Run("Splash.Pulse", Pulse);
-            pop.Play();
+            if (waveMusic)
+            {
+                // WaveMusic has its own music mark; do not animate OmegaTube's play-triangle brand over it.
+                play.Hide();
+            }
+            else
+            {
+                pop = new Animation(450);
+                pop.AnimateTo(play, "Scale", new Vector3(1f, 1f, 1f), 150, 450, new AlphaFunction(AlphaFunction.BuiltinFunctions.EaseOutBack));
+                pop.Finished += (s, e) => UiGuard.Run("Splash.Pulse", Pulse);
+                pop.Play();
+            }
 
             poll = new Timer(100);
             poll.Tick += (s, e) => UiGuard.Tick("Splash.Check", Check);
