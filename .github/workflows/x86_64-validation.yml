@@ -1,0 +1,75 @@
+name: Tizen x86_64 emulator validation
+
+on:
+  push:
+    branches: [validation/tizen-x86_64-runner]
+  pull_request:
+    branches: [wavemusic]
+    paths:
+      - '.github/workflows/x86_64-validation.yml'
+      - 'app/OmegaTube/**'
+      - 'core/**'
+      - 'toolchain/**'
+      - 'scripts/fetch-deps.sh'
+      - 'VERSION'
+      - 'remote-config.json'
+
+permissions:
+  contents: read
+
+jobs:
+  x86_64-core:
+    name: Build x86_64 emulator core and TPK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ binutils make unzip
+
+      - name: Fetch third-party sources
+        run: bash scripts/fetch-deps.sh
+
+      - name: Configure x86_64 core
+        run: |
+          cmake -S "${GITHUB_WORKSPACE}/core" -B build/core-x86_64 \
+            -DCMAKE_TOOLCHAIN_FILE="${GITHUB_WORKSPACE}/toolchain/tizen-x86_64.cmake" \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build x86_64 core
+        run: |
+          cmake --build build/core-x86_64 --parallel
+          strip build/core-x86_64/libomegacore.so
+          file build/core-x86_64/libomegacore.so
+          readelf -h build/core-x86_64/libomegacore.so | tee build/core-x86_64/elf-header.txt
+          grep -Eq 'Class:[[:space:]]+ELF64' build/core-x86_64/elf-header.txt
+          grep -Eq 'Machine:[[:space:]]+Advanced Micro Devices X86-64' build/core-x86_64/elf-header.txt
+
+      - name: Build emulator TPK
+        run: |
+          mkdir -p app/OmegaTube/lib
+          cp build/core-x86_64/libomegacore.so app/OmegaTube/lib/libomegacore.so
+          dotnet build app/OmegaTube/OmegaTube.csproj -c Release
+          TPK=$(find app/OmegaTube/bin/Release -name '*.tpk' -print -quit)
+          test -n "$TPK"
+          unzip -p "$TPK" lib/libomegacore.so > build/core-x86_64/packaged-libomegacore.so
+          readelf -h build/core-x86_64/packaged-libomegacore.so | tee build/core-x86_64/packaged-elf-header.txt
+          grep -Eq 'Class:[[:space:]]+ELF64' build/core-x86_64/packaged-elf-header.txt
+          grep -Eq 'Machine:[[:space:]]+Advanced Micro Devices X86-64' build/core-x86_64/packaged-elf-header.txt
+          echo "TPK=$TPK" >> "$GITHUB_ENV"
+
+      - name: Upload emulator package
+        uses: actions/upload-artifact@v4
+        with:
+          name: wavemusic-tizen-x86_64-emulator
+          path: |
+            ${{ env.TPK }}
+            build/core-x86_64/elf-header.txt
+            build/core-x86_64/packaged-elf-header.txt
+          retention-days: 14
