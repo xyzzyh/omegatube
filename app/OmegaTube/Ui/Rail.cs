@@ -65,8 +65,9 @@ namespace OmegaTube.Ui
             {
                 // WaveMusic uses a compact, persistent top bar instead of OmegaTube's left-hand rail.
                 // Destinations stay visible while browsing; the focused tab gets a restrained accent marker.
-                const int barHeight = 116, side = 34, gap = 8;
-                int tabWidth = entries.Count == 0 ? 240 : System.Math.Min(280, (1920 - side * 2) / entries.Count);
+                const int barHeight = 116, gap = 8;
+                int tabWidth = entries.Count == 0 ? 240 : System.Math.Min(280, (1920 - 68) / entries.Count);
+                int startX = (1920 - entries.Count * tabWidth) / 2;
                 Size = new Size(1920, barHeight);
                 Position = new Position(0, 0);
                 panel = new View { Size = new Size(1920, barHeight), BackgroundColor = Theme.Background };
@@ -77,7 +78,7 @@ namespace OmegaTube.Ui
                 railClip.Add(list);
                 for (int i = 0; i < entries.Count; i++)
                 {
-                    int x = side + i * tabWidth;
+                    int x = startX + i * tabWidth;
                     var item = new View
                     {
                         Position = new Position(x, 16),
