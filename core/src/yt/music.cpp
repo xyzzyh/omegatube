@@ -364,7 +364,7 @@ bool parse_music_item(const std::string& renderer, const json& v, FeedItem& item
             for (const json& c : cols) texts.push_back(text_of(member(member(c, "musicResponsiveListItemFlexColumnRenderer"), "text")));
         if (!texts.empty()) item.title = texts[0];
         if (texts.size() > 1) item.channel = texts[1];
-        item.thumbnail = card_thumbnail(member(v, "thumbnail"), "");
+        item.thumbnail = card_thumbnail(member(v, "thumbnail"), "", true);
     }
     if (item.title.empty()) return false;
     if (item.thumbnail.empty() && !item.video_id.empty())
