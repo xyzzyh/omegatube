@@ -1,6 +1,8 @@
 name: Tizen x86_64 core validation
 
 on:
+  push:
+    branches: [validation/tizen-x86_64-runner]
   pull_request:
     branches: [wavemusic]
     paths:
