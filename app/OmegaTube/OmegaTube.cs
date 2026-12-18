@@ -38,8 +38,15 @@ namespace OmegaTube
             {
                 // Managed first: the UI language for the report screen if the core does not load.
                 Config = AppConfig.Load(DirectoryInfo.Data);
+                // This is the WaveMusic-branded app: migrate old Omega fallback configs once.
+                if (!Config.WaveMusicThemeMigrationDone)
+                {
+                    if (Config.UiStyle == "omega") Config.UiStyle = "wavemusic";
+                    Config.WaveMusicThemeMigrationDone = true;
+                    Config.Save();
+                }
                 Plugins.PluginStore.Init(DirectoryInfo.Data);
-                if (Plugins.PluginStore.LastStartFailed(out string failedPlugin) && failedPlugin == Config.UiStyle)
+                if (Plugins.PluginStore.LastStartFailed(out string failedPlugin) && failedPlugin != "wavemusic" && failedPlugin == Config.UiStyle)
                 {
                     // The previous launch with this plugin never reached the home: Omega this time.
                     Tizen.Log.Error("OmegaTube", "plugin " + failedPlugin + " stopped the last start: Omega");
@@ -48,7 +55,8 @@ namespace OmegaTube
                     Config.Save();
                 }
                 Ui.Theme.Apply(Config.UiStyle);
-                if (Ui.Theme.Active != "omega")
+                // WaveMusic is built in, not a plugin: never let its launch marker trigger plugin fallback.
+                if (Ui.Theme.Active != "omega" && Ui.Theme.Active != "wavemusic")
                 {
                     Plugins.PluginStore.Starting(Ui.Theme.Active);
                 }
