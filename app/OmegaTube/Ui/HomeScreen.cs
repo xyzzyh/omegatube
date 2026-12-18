@@ -66,7 +66,8 @@ namespace OmegaTube.Ui
         {
             Root.BackgroundColor = Theme.Background;
             header = Widgets.Label("", Theme.TitleSize + 2, Theme.Text, 1200);
-            header.Position = new Position(ContentX + Theme.FocusMargin, 44);
+            header.Position = new Position(ContentX + Theme.FocusMargin,
+                Theme.Rail.Mode == RailMode.Horizontal ? 132 : 44);
             Root.Add(header);
             feedHost = new View { Size = new Size(1920, 1080) };   // under the rail, which is added last
             Root.Add(feedHost);
