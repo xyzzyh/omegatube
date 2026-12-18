@@ -53,34 +53,46 @@ namespace OmegaTube.Ui
 
         public static ThemeSpec WaveMusic()
         {
+            // Keep the canvas almost black; violet is an accent, not the colour of every surface.
             var spec = new ThemeSpec
             {
-                Background = Rgb(0x171421), Surface = Rgb(0x211d30),
-                SurfaceHigh = Rgb(0x302943), SurfaceFocused = Rgb(0x302943),
-                CardInfo = Rgb(0x211b2c), CardInfoFocused = Rgb(0xe9e1ff),
-                CardTextFocused = Rgb(0x211b2c), Accent = Rgb(0xa78bfa),
-                PageTint = Rgb(0x171421), Text = Rgb(0xf5f1ff),
-                TextDim = Rgb(0xc0b8d2), TextMuted = Rgb(0x8f879f),
-                Panel = Rgb(0x201b2b), PanelLine = Rgb(0x393149),
-                Success = Rgb(0xa78bfa),
-                GlassButton = new Color(0.19f, 0.16f, 0.27f, 0.78f),
-                GlassPanel = new Color(0.13f, 0.11f, 0.18f, 0.72f),
-                GlassHigh = new Color(1f, 1f, 1f, 0.15f),
-                IconDim = new Color(0.65f, 0.61f, 0.72f, 1f),
+                Background = Rgb(0x09090D), Surface = Rgb(0x15151C),
+                SurfaceHigh = Rgb(0x23232D), SurfaceFocused = Rgb(0x2D2B38),
+                CardInfo = Rgb(0x14141A), CardInfoFocused = Rgb(0xF2EFF8),
+                CardTextFocused = Rgb(0x17151D), Accent = Rgb(0xB18CFF),
+                PageTint = Rgb(0x0B0B10), Text = Rgb(0xF5F4F8),
+                TextDim = Rgb(0xB9B7C2), TextMuted = Rgb(0x777580),
+                Panel = Rgb(0x111116), PanelLine = Rgb(0x292832),
+                Success = Rgb(0x36C982),
+                GlassButton = new Color(0.15f, 0.14f, 0.18f, 0.82f),
+                GlassPanel = new Color(0.055f, 0.055f, 0.075f, 0.82f),
+                GlassHigh = new Color(1f, 1f, 1f, 0.13f),
+                IconDim = new Color(0.68f, 0.67f, 0.72f, 1f),
                 TitleSize = 38f, BodySize = 25f, SmallSize = 19f,
-                CardRadius = 18, PanelRadius = 22,
+                CardRadius = 20, PanelRadius = 24,
             };
-            var home = new HomeSpec();
+            var home = new HomeSpec
+            {
+                Header = false,
+                Hero = new HeroSpec { VideoPreview = false },
+                FadeLeft = "hero_left",
+                FadeBottom = "hero_bottom",
+                TintBelowFirstRow = true,
+            };
+            home.Rows.UnderRail = true;
             home.Rows.Card = "glass";
-            home.Rows.Top = 105;
-            home.Rows.CardWidth = 352;
-            home.Rows.CardGap = 30;
-            home.Rows.RowHeight = 390;
+            home.Rows.Top = 430;
+            home.Rows.FirstCard = "featured";
+            home.Rows.FirstCardWidth = 320;
+            home.Rows.FirstCardGap = 26;
+            home.Rows.FirstRowHeight = 270;
+            home.Rows.RowHeight = 360;
+            home.Rows.CardWidth = 310;
+            home.Rows.CardGap = 26;
             home.Rows.GridColumns = 5;
             home.Rows.GridCardWidth = 330;
-            home.Rows.GridGap = 30;
+            home.Rows.GridGap = 28;
             home.GridTop = 120;
-            home.TintBelowFirstRow = true;
             spec.Home = home;
             spec.Rail = RailSpec.Overlay();
             return spec;
