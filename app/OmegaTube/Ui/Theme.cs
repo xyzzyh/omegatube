@@ -15,8 +15,8 @@ namespace OmegaTube.Ui
             else spec = uiStyle != "omega" ? Plugins.PluginStore.Load(uiStyle) : null;
             Current = spec ?? ThemeSpec.Omega();
             Active = spec != null ? uiStyle : "omega";
-            Player = ThemeSpec.Omega();
-            Player.Accent = Current.Accent;
+            Player = uiStyle == "wavemusic" ? ThemeSpec.WaveMusic() : ThemeSpec.Omega();
+            if (uiStyle != "wavemusic") Player.Accent = Current.Accent;
             Generation++;
         }
 
