@@ -308,9 +308,10 @@ bool lrclib_record(const json& r, Lyrics& out) {
     return !out.lines.empty();
 }
 
-// Largest thumbnail under j (musicThumbnailRenderer): album / playlist covers come square from googleusercontent,
-// which also crops them by URL: the 16:9 cards get the cover's middle band instead of a squashed square.
-std::string card_thumbnail(const json& j, const std::string& video_id) {
+// Largest thumbnail under j (musicThumbnailRenderer). Album and playlist covers must stay square;
+// video thumbnails use a 16:9 crop. Request the matching size from Google's image CDN instead of stretching
+// a landscape crop into the new square music cards.
+std::string card_thumbnail(const json& j, const std::string& video_id, bool square = false) {
     std::string url;
     int best = -1;
     if (const json* thumbs = find_key(j, "thumbnails"))
@@ -321,7 +322,8 @@ std::string card_thumbnail(const json& j, const std::string& video_id) {
             }
     if (url.find("googleusercontent.com") != std::string::npos || url.find("ggpht.com") != std::string::npos) {
         size_t eq = url.rfind('=');
-        if (eq != std::string::npos) return url.substr(0, eq) + "=w640-h360-p-l90-rj";
+        if (eq != std::string::npos)
+            return url.substr(0, eq) + (square ? "=w640-h640-l90-rj" : "=w640-h360-p-l90-rj");
     }
     if (!video_id.empty()) return "https://i.ytimg.com/vi/" + video_id + "/mqdefault.jpg";
     return url;
@@ -354,7 +356,7 @@ bool parse_music_item(const std::string& renderer, const json& v, FeedItem& item
     if (renderer == "musicTwoRowItemRenderer") {
         item.title = text_of(member(v, "title"));
         item.channel = text_of(member(v, "subtitle"));
-        item.thumbnail = card_thumbnail(member(v, "thumbnailRenderer"), "");
+        item.thumbnail = card_thumbnail(member(v, "thumbnailRenderer"), "", true);
     } else {
         const json& cols = member(v, "flexColumns");
         std::vector<std::string> texts;
@@ -362,7 +364,7 @@ bool parse_music_item(const std::string& renderer, const json& v, FeedItem& item
             for (const json& c : cols) texts.push_back(text_of(member(member(c, "musicResponsiveListItemFlexColumnRenderer"), "text")));
         if (!texts.empty()) item.title = texts[0];
         if (texts.size() > 1) item.channel = texts[1];
-        item.thumbnail = card_thumbnail(member(v, "thumbnail"), "");
+        item.thumbnail = card_thumbnail(member(v, "thumbnail"), "", true);
     }
     if (item.title.empty()) return false;
     if (item.thumbnail.empty() && !item.video_id.empty())

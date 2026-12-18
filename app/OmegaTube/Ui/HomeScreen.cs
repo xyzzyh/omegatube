@@ -66,7 +66,8 @@ namespace OmegaTube.Ui
         {
             Root.BackgroundColor = Theme.Background;
             header = Widgets.Label("", Theme.TitleSize + 2, Theme.Text, 1200);
-            header.Position = new Position(ContentX + Theme.FocusMargin, 44);
+            header.Position = new Position(ContentX + Theme.FocusMargin,
+                Theme.Rail.Mode == RailMode.Horizontal ? 132 : 44);
             Root.Add(header);
             feedHost = new View { Size = new Size(1920, 1080) };   // under the rail, which is added last
             Root.Add(feedHost);
@@ -861,6 +862,36 @@ namespace OmegaTube.Ui
             bool back = key == "XF86Back" || key == "Escape";
             if (inRail)
             {
+                if (Theme.Rail.Mode == RailMode.Horizontal)
+                {
+                    switch (key)
+                    {
+                        case "Left":
+                            rail.Move(-1);
+                            ScheduleOpen();
+                            break;
+                        case "Right":
+                            rail.Move(1);
+                            ScheduleOpen();
+                            break;
+                        case "Down":
+                        case "Return":
+                            if (rail.Index != current)
+                            {
+                                ShowSection(rail.Index);
+                            }
+                            if (ContentFocusable())
+                            {
+                                inRail = false;
+                            }
+                            break;
+                        default:
+                            if (back) return false;
+                            break;
+                    }
+                    UpdateFocus();
+                    return true;
+                }
                 if (avatarFocused)
                 {
                     switch (key)

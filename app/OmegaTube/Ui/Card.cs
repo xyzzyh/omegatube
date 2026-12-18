@@ -54,8 +54,9 @@ namespace OmegaTube.Ui
             this.width = width;
             this.spec = spec ?? Theme.Card("classic");
             spec = this.spec;
-            thumbH = Theme.ThumbHeight(width);
-            Size = new Size(width, spec.Height(width));
+            bool squareMusic = Theme.Active == "wavemusic" && (Item.Music || Item.IsList);
+            thumbH = squareMusic ? width : Theme.ThumbHeight(width);
+            Size = new Size(width, spec.Height(width, squareMusic));
             // Scale around the centre so neighbours are overlapped evenly.
             PivotPoint = Tizen.NUI.PivotPoint.Center;
             PositionUsesPivotPoint = false;  // positions stay top-left based

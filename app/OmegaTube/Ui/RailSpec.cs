@@ -8,7 +8,8 @@ namespace OmegaTube.Ui
     public enum RailMode
     {
         Drawer,    // Omega: a panel that shows icons only, and widens with the labels while the rail has the focus
-        Overlay,   // folded into one pill with the current section; opens over the content when focused
+        Overlay,   // folded into one pill with the current section; opens over the content when focused,
+        Horizontal, // WaveMusic: persistent top navigation with horizontally arranged destinations
     }
 
     // The rail as data (docs/plugins.md: rail.json). Images are a resource name or a full path (Theme.ImagePath);
@@ -58,6 +59,13 @@ namespace OmegaTube.Ui
         {
             Mode = RailMode.Overlay,
             Shift = 25,
+        };
+
+        public static RailSpec Horizontal() => new RailSpec
+        {
+            Mode = RailMode.Horizontal,
+            Width = 110,       // keeps hosted screens aligned beside the top bar
+            OpenWidth = 1920,
         };
     }
 }

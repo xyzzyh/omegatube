@@ -27,6 +27,7 @@ namespace OmegaTube.Ui
 
         private readonly RailSpec spec;
         private readonly bool overlay;
+        private readonly bool horizontal;
         private readonly List<View> items = new List<View>();
         private readonly List<ImageView> icons = new List<ImageView>();
         private readonly List<TextLabel> labels = new List<TextLabel>();
@@ -59,6 +60,64 @@ namespace OmegaTube.Ui
         {
             this.spec = spec ?? Theme.Current.Rail;
             overlay = this.spec.Mode == RailMode.Overlay;
+            horizontal = this.spec.Mode == RailMode.Horizontal;
+            if (horizontal)
+            {
+                // WaveMusic uses a compact, persistent top bar instead of OmegaTube's left-hand rail.
+                // Destinations stay visible while browsing; the focused tab gets a restrained accent marker.
+                const int barHeight = 116, gap = 8;
+                int tabWidth = entries.Count == 0 ? 240 : System.Math.Min(280, (1920 - 68) / entries.Count);
+                int startX = (1920 - entries.Count * tabWidth) / 2;
+                Size = new Size(1920, barHeight);
+                Position = new Position(0, 0);
+                panel = new View
+                {
+                    Position = new Position(startX - 8, 16),
+                    Size = new Size(entries.Count * tabWidth + 16, 78),
+                    BackgroundColor = Theme.Surface,
+                };
+                Widgets.Round(panel, 39);
+                Add(panel);
+                railClip = new View { Size = new Size(1920, barHeight) };
+                Add(railClip);
+                list = new View { Size = new Size(1920, barHeight) };
+                railClip.Add(list);
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    int x = startX + i * tabWidth;
+                    var item = new View
+                    {
+                        Position = new Position(x, 16),
+                        Size = new Size(tabWidth - gap, 78),
+                        BackgroundColor = Color.Transparent,
+                    };
+                    Widgets.Round(item, 18);
+                    var icon = new ImageView
+                    {
+                        ResourceUrl = this.spec.IconPath(entries[i].Icon),
+                        Size = new Size(32, 32),
+                        Position = new Position(18, 23),
+                        Color = Theme.IconDim,
+                    };
+                    item.Add(icon);
+                    icons.Add(icon);
+                    var label = Widgets.Label(entries[i].Label, Theme.BodySize, Theme.TextDim, tabWidth - 76, 78);
+                    label.VerticalAlignment = VerticalAlignment.Center;
+                    label.Position = new Position(62, 0);
+                    item.Add(label);
+                    var underline = Widgets.Rounded(Theme.Accent, 34, 5, 3);
+                    underline.Position = new Position((tabWidth - 34) / 2, 70);
+                    underline.Hide();
+                    item.Add(underline);
+                    list.Add(item);
+                    items.Add(item);
+                    labels.Add(label);
+                    underlines.Add(underline);
+                    entryLabels.Add(entries[i].Label);
+                }
+                Refresh();
+                return;
+            }
             Size = new Size(overlay ? this.spec.Width : this.spec.OpenWidth, 1080);
 
             if (overlay)
@@ -203,6 +262,11 @@ namespace OmegaTube.Ui
                 return;   // asked on every key press: only a change needs animating
             }
             focused = value;
+            if (horizontal)
+            {
+                Refresh();
+                return;
+            }
             if (overlay)
             {
                 ApplyOpen();
@@ -308,6 +372,21 @@ namespace OmegaTube.Ui
 
         private void Refresh()
         {
+            if (horizontal)
+            {
+                if (index < 0 || index >= items.Count) return;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    bool current = i == index;
+                    items[i].BackgroundColor = current
+                        ? (focused ? Theme.SurfaceHigh : Theme.Surface)
+                        : Color.Transparent;
+                    labels[i].TextColor = current ? Theme.Text : Theme.TextDim;
+                    icons[i].Color = current ? Theme.Accent : Theme.IconDim;
+                    Widgets.SetVisible(underlines[i], current);
+                }
+                return;
+            }
             bool open = focused || avatarOn;
             if (index == drawnIndex && focused == drawnFocused && open == drawnOpen)
             {

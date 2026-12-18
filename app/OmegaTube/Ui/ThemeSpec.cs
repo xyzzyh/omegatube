@@ -71,31 +71,33 @@ namespace OmegaTube.Ui
                 TitleSize = 38f, BodySize = 25f, SmallSize = 19f,
                 CardRadius = 20, PanelRadius = 24,
             };
+            // Music home is a browsing surface, not a video-player hero. The old empty hero reserved
+            // almost 400px above the first shelf when no featured track was selected, making the page
+            // look unfinished. Use a compact, information-rich shelf layout instead.
             var home = new HomeSpec
             {
-                Header = false,
-                Hero = new HeroSpec { VideoPreview = true },
-                FadeLeft = "hero_left",
-                FadeBottom = "hero_bottom",
-                TintBelowFirstRow = true,
+                Header = true,
+                Hero = null,
+                TintBelowFirstRow = false,
+                GridTop = 200,
             };
             home.Rows.UnderRail = true;
-            home.Rows.Card = "glass";
-            home.Rows.Top = 430;
-            home.Rows.FirstCard = "featured";
-            home.Rows.FirstCardWidth = 320;
-            home.Rows.FirstCardGap = 26;
-            home.Rows.FirstRowHeight = 270;
-            home.Rows.RowHeight = 360;
-            home.Rows.CardWidth = 310;
-            home.Rows.CardGap = 26;
+            home.Rows.Card = "classic";       // titles and artists stay visible without requiring focus
+            home.Rows.Top = 200;
+            home.Rows.FirstCard = null;       // consistent artwork sizing across every music shelf
+            home.Rows.FirstCardWidth = 270;
+            home.Rows.FirstCardGap = 30;
+            home.Rows.FirstRowHeight = 420;
+            home.Rows.RowHeight = 420;
+            home.Rows.CardWidth = 270;
+            home.Rows.CardGap = 30;
             home.Rows.GridColumns = 5;
-            home.Rows.GridCardWidth = 330;
-            home.Rows.GridGap = 28;
-            home.GridTop = 120;
-            // Optional card previews remain supported; AppConfig controls their TV-friendly default.
+            home.Rows.GridCardWidth = 270;
+            home.Rows.GridGap = 30;
+            // Music shelves are static artwork; keep optional preview support available in Settings,
+            // but don't spend decoder time animating every album tile.
             spec.Home = home;
-            spec.Rail = RailSpec.Overlay();
+            spec.Rail = RailSpec.Horizontal();
             return spec;
         }
 

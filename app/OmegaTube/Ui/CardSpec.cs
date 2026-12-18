@@ -35,10 +35,12 @@ namespace OmegaTube.Ui
         public string OverlayPanel = "card_info9.9";
         public Color OverlayTextColor;
 
-        // The card's height at a width: the 16:9 thumbnail plus what its info style adds under it.
-        public int Height(int width)
+        // The card's height at a width. Music artwork is square; video cards remain 16:9.
+        public int Height(int width) => Height(width, false);
+
+        public int Height(int width, bool square)
         {
-            int thumbH = Theme.ThumbHeight(width);
+            int thumbH = square ? width : Theme.ThumbHeight(width);
             switch (Info)
             {
                 case CardInfoStyle.Overlay: return thumbH + Card.MetaRowH;

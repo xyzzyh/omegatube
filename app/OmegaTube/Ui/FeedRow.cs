@@ -87,7 +87,10 @@ namespace OmegaTube.Ui
             status.Position = new Position(leftInset, 140);
             Add(status);
 
-            strip = new View { Position = new Position(leftInset, stripY), Size = new Size(20000, cardSpec.Height(cardWidth) + 40) };
+            // Music shelves can contain square album artwork; reserve enough vertical room for either
+            // square music cards or the normal 16:9 video cards without clipping the focused card.
+            int cardBandHeight = Math.Max(cardSpec.Height(cardWidth), cardSpec.Height(cardWidth, true));
+            strip = new View { Position = new Position(leftInset, stripY), Size = new Size(20000, cardBandHeight + 40) };
             Add(strip);
         }
 
