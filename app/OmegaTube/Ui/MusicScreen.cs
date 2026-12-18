@@ -1033,7 +1033,7 @@ namespace OmegaTube.Ui
                     }
                     else if ((key == "Up" || key == "Down") && upNext.Count > 0)
                     {
-                        queueIndex = Math.Max(0, Math.Min(Math.Min(upNext.Count, 50) - 1, queueIndex + (key == "Up" ? -1 : 1)));
+                        queueIndex = Math.Max(0, Math.Min(upNext.Count - 1, queueIndex + (key == "Up" ? -1 : 1)));
                         RefreshQueue();
                     }
                     else if (key == "Return" && queueIndex < upNext.Count)
