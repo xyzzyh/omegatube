@@ -748,52 +748,68 @@ namespace OmegaTube.Ui
 
         // ---------------------------------------------------------------- queue
 
+        private int queueWindowStart = -1;
+
         private void BuildQueue()
         {
-            foreach (View old in queueViews)
-            {
-                queueRows.Remove(old);
-                old.Dispose();
-            }
-            queueViews.Clear();
-            queueRows.PositionY = 0;
             queueTitle.Text = upNext.Count > 0 ? T("Up next") : T("Nothing up next");
-            for (int i = 0; i < upNext.Count && i < 50; i++)
-            {
-                MusicTrack t = upNext[i];
-                var row = new View { Position = new Position(0, i * QueueRowH), Size = new Size(PanelW, QueueRowH - 10) };
-                Widgets.Round(row, 14);
-                var thumb = new ImageView { ResourceUrl = "https://i.ytimg.com/vi/" + t.Id + "/mqdefault.jpg",
-                                            Size = new Size(142, 80), Position = new Position(10, 5) };
-                Widgets.Round(thumb, 8);
-                row.Add(thumb);
-                var title = Widgets.Label(t.Title, Theme.Player.BodySize + 2, Theme.Player.Text, PanelW - 330, 40);
-                title.Position = new Position(174, 8);
-                row.Add(title);
-                var artist = Widgets.Label(t.Artist, Theme.Player.BodySize, new Color(1, 1, 1, 0.6f), PanelW - 330, 34);
-                artist.Position = new Position(174, 48);
-                row.Add(artist);
-                var dur = Widgets.Label(t.DurationS > 0 ? PlayerScreen.Format(t.DurationS * 1000) : "", Theme.Player.BodySize,
-                                        new Color(1, 1, 1, 0.6f), 120, 40);
-                dur.HorizontalAlignment = HorizontalAlignment.End;
-                dur.Position = new Position(PanelW - 140, 26);
-                row.Add(dur);
-                queueRows.Add(row);
-                queueViews.Add(row);
-            }
+            queueWindowStart = -1;
             RefreshQueue();
+        }
+
+        // Only the eight visible queue rows own image views. Building fifty remote thumbnails at once
+        // wastes memory and decoder work on a TV; the window is recycled as the user moves through the queue.
+        private View CreateQueueRow(int index)
+        {
+            MusicTrack t = upNext[index];
+            var row = new View { Size = new Size(PanelW, QueueRowH - 10) };
+            Widgets.Round(row, 14);
+            var thumb = new ImageView { ResourceUrl = "https://i.ytimg.com/vi/" + t.Id + "/mqdefault.jpg",
+                                        Size = new Size(142, 80), Position = new Position(10, 5) };
+            Widgets.Round(thumb, 8);
+            row.Add(thumb);
+            var title = Widgets.Label(t.Title, Theme.Player.BodySize + 2, Theme.Player.Text, PanelW - 330, 40);
+            title.Position = new Position(174, 8);
+            row.Add(title);
+            var artist = Widgets.Label(t.Artist, Theme.Player.BodySize, new Color(1, 1, 1, 0.6f), PanelW - 330, 34);
+            artist.Position = new Position(174, 48);
+            row.Add(artist);
+            var dur = Widgets.Label(t.DurationS > 0 ? PlayerScreen.Format(t.DurationS * 1000) : "", Theme.Player.BodySize,
+                                    new Color(1, 1, 1, 0.6f), 120, 40);
+            dur.HorizontalAlignment = HorizontalAlignment.End;
+            dur.Position = new Position(PanelW - 140, 26);
+            row.Add(dur);
+            return row;
         }
 
         private void RefreshQueue()
         {
-            int n = queueViews.Count;
-            for (int i = 0; i < n; i++)
+            int top = Math.Max(0, Math.Min(queueIndex - 2, Math.Max(0, upNext.Count - QueueVisible)));
+            if (top != queueWindowStart)
             {
-                bool f = focus == Focus.Queue && i == queueIndex;
+                foreach (View old in queueViews)
+                {
+                    queueRows.Remove(old);
+                    old.Dispose();
+                }
+                queueViews.Clear();
+                queueWindowStart = top;
+                int count = Math.Min(QueueVisible, Math.Max(0, upNext.Count - top));
+                for (int i = 0; i < count; i++)
+                {
+                    View row = CreateQueueRow(top + i);
+                    row.Position = new Position(0, i * QueueRowH);
+                    queueRows.Add(row);
+                    queueViews.Add(row);
+                }
+                queueRows.Size = new Size(PanelW, Math.Max(1, count) * QueueRowH);
+                queueRows.PositionY = 0;
+            }
+            for (int i = 0; i < queueViews.Count; i++)
+            {
+                bool f = focus == Focus.Queue && queueWindowStart + i == queueIndex;
                 queueViews[i].BackgroundColor = f ? new Color(1, 1, 1, 0.16f) : Color.Transparent;
             }
-            int top = Math.Max(0, Math.Min(queueIndex - 2, n - QueueVisible));
-            queueScroll = Widgets.Slide(queueRows, 0, -top * QueueRowH, queueScroll);
         }
 
         private void ShowPanel(bool queue)
