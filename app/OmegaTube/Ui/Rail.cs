@@ -70,7 +70,13 @@ namespace OmegaTube.Ui
                 int startX = (1920 - entries.Count * tabWidth) / 2;
                 Size = new Size(1920, barHeight);
                 Position = new Position(0, 0);
-                panel = new View { Size = new Size(1920, barHeight), BackgroundColor = Theme.Background };
+                panel = new View
+                {
+                    Position = new Position(startX - 8, 16),
+                    Size = new Size(entries.Count * tabWidth + 16, 78),
+                    BackgroundColor = Theme.Surface,
+                };
+                Widgets.Round(panel, 39);
                 Add(panel);
                 railClip = new View { Size = new Size(1920, barHeight) };
                 Add(railClip);
