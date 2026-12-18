@@ -63,7 +63,7 @@ namespace OmegaTube.Ui
         public static RailSpec Horizontal() => new RailSpec
         {
             Mode = RailMode.Horizontal,
-            Width = 1920,
+            Width = 110,       // keeps hosted screens aligned beside the top bar
             OpenWidth = 1920,
         };
     }
