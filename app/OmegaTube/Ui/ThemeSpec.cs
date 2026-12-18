@@ -79,11 +79,11 @@ namespace OmegaTube.Ui
                 Header = true,
                 Hero = null,
                 TintBelowFirstRow = false,
-                GridTop = 132,
+                GridTop = 200,
             };
             home.Rows.UnderRail = true;
             home.Rows.Card = "classic";       // titles and artists stay visible without requiring focus
-            home.Rows.Top = 142;
+            home.Rows.Top = 200;
             home.Rows.FirstCard = null;       // consistent artwork sizing across every music shelf
             home.Rows.FirstCardWidth = 270;
             home.Rows.FirstCardGap = 30;
@@ -97,7 +97,7 @@ namespace OmegaTube.Ui
             // Music shelves are static artwork; keep optional preview support available in Settings,
             // but don't spend decoder time animating every album tile.
             spec.Home = home;
-            spec.Rail = RailSpec.Overlay();
+            spec.Rail = RailSpec.Horizontal();
             return spec;
         }
 
