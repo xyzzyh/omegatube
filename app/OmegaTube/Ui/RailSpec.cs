@@ -59,5 +59,12 @@ namespace OmegaTube.Ui
             Mode = RailMode.Overlay,
             Shift = 25,
         };
+
+        public static RailSpec Horizontal() => new RailSpec
+        {
+            Mode = RailMode.Horizontal,
+            Width = 1920,
+            OpenWidth = 1920,
+        };
     }
 }
