@@ -93,6 +93,8 @@ namespace OmegaTube.Ui
             home.Rows.GridCardWidth = 330;
             home.Rows.GridGap = 28;
             home.GridTop = 120;
+            // TV performance: keep artwork static; never start per-card video preview decoders.
+            spec.Cards["glass"].Preview = false;
             spec.Home = home;
             spec.Rail = RailSpec.Overlay();
             return spec;
