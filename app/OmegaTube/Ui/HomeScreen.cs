@@ -876,7 +876,7 @@ namespace OmegaTube.Ui
                             break;
                         case "Down":
                         case "Return":
-                            if (key == "Return" && rail.Index != current)
+                            if (rail.Index != current)
                             {
                                 ShowSection(rail.Index);
                             }
